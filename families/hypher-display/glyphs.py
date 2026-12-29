@@ -1502,14 +1502,8 @@ def mark(p, kind, cap=False):
         r = min(p.ri, w / 3)
         return [box(-w / 2, 0, w / 2, w * 0.8, r, r, r, r), hole(-w / 2 + V * 0.8, H * 0.8, w / 2 - V * 0.8, w * 0.8 - H * 0.8, r / 2)], w * 0.8
     if kind == "tilde":
-        # A wave: low on the left, high on the right, the bends rounded so it reads as one
-        # stroke and not as a slash between two bars.
-        w, d = V * 4.4 * s, max(V * 1.1 * s, H * 1.3)
-        a, b = -w / 2 + w * 0.30, -w / 2 + w * 0.70
-        rr = H * 1.4
-        c = rounded((-w / 2, 0, rt), (a, 0, rr), (b, d, rr), (w / 2, d, rt), (w / 2, d + H, rt), (b, d + H, rr),
-                    (a, H, rr), (-w / 2, H, rt))
-        return [c], d + H
+        w, th = V * 4.4 * s, H * 0.72
+        return [wave(p, w, th, -w / 2, 0)], th * WAVE_RISE
     if kind == "cedilla":  # a small hook hanging below the baseline from y = 0, like the j's tail
         h, xl = XH * 0.30 + H * 0.6, -V * 1.7  # about as deep at every weight
         c = rounded((xl, -h + H, rt), (xl, -h, rt), (V / 2, -h, p.ro * 0.4), (V / 2, rt + 2, 0), (-V / 2, rt + 2, 0),
@@ -1819,21 +1813,25 @@ def g_bar(p):
     return [box(0, DSC * 0.61, p.V, FH + 34, p.rt, p.rt, p.rt, p.rt)], p.V, p.sides("bar")
 
 
-def wave(p, w, cy, d=None):
-    """The tilde's wave, w wide, centred on cy; d is its rise."""
-    V, H, rt = p.V, p.H, p.rt
-    d = max(V * 1.1, H * 1.3) if d is None else d
-    a, b = w * 0.30, w * 0.70
-    rr = H * 1.4
-    y0 = cy - (d + H) / 2
-    return rounded((0, y0, rt), (a, y0, rr), (b, y0 + d, rr), (w, y0 + d, rt), (w, y0 + d + H, rt),
-                   (b, y0 + d + H, rr), (a, y0 + H, rr), (0, y0 + H, rt))
+WAVE_RISE = 2.15  # the tilde's height, in strokes
+
+
+def wave(p, w, th, x0, y0):
+    """The tilde, after Michroma's construction: a hump falling into a dip, each end turned back
+    by a short stub. It is its own half turn. th is the stroke."""
+    h, stub, end = th * WAVE_RISE, th * 1.05, th * 0.45
+    a, b = w * 0.34, w * 0.64  # where the hump's underside starts and stops falling
+    r_out, r_in, r_mid = h * 0.45, th * 0.3, th * 0.9
+    half = [(0, end, p.rt), (stub, end, p.rt), (stub, h - th, r_in), (a, h - th, r_mid), (b, 0, r_mid), (w, 0, r_out)]
+    turned = [(w - x, h - y, r) for x, y, r in half]
+    return rounded(*((x0 + x, y0 + y, r) for x, y, r in half + turned))
 
 
 @glyph("asciitilde", "~")
 def g_asciitilde(p):
     W = p.w("asciitilde")
-    return [wave(p, W, MATH, d=max(W * 0.45, p.H * 1.3))], W, p.sides("asciitilde")
+    th = p.H * 0.9
+    return [wave(p, W, th, 0, MATH - th * WAVE_RISE / 2)], W, p.sides("asciitilde")
 
 
 @glyph("uni00A0", " ")

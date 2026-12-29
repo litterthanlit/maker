@@ -8,6 +8,7 @@ Writes to families/hypher-display/fonts/:
     versions/<Name>/variable/HypherDisplay<Name>[wght].ttf + .woff2, and statics
 """
 
+import functools
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ sys.path.insert(0, str(HERE))
 from core.fontbuild import Family, build  # noqa: E402
 import glyphs as G  # noqa: E402
 import kerning as K  # noqa: E402
+from clearance import loosen  # noqa: E402
 
 # weight -> lowercase stem width; everything else derives from it.
 MASTERS = {300: 60, 400: 92, 700: 150}
@@ -37,8 +39,23 @@ def auto_candidates():
     return out
 
 
-def kern_pairs():
-    """Every kerning pair for the current version, accented letters kerning like their base."""
+def kern_sides(name):
+    """The glyphs whose kerning this one takes on its left and right sides."""
+    if name in K.LIKE:
+        return K.LIKE[name]
+    if name not in G.BASE:
+        return name, name
+    base = G.BASE[name]
+    left, right = kern_sides(base)
+    if any(kind == "caronv" and f"uni{ord(ch):04X}" == name for ch, kind in G.ACCENTS.get(base, ())):
+        right = None  # ď ľ Ľ ť: the caron stands beside the stem, where the next letter would tuck in
+    return left, right
+
+
+@functools.cache
+def kern_pairs(style):
+    """Every kerning pair for the current version (style is its name): each glyph kerns like
+    the glyphs its sides resemble, and no pair is set close enough to touch."""
     if G.STYLE.get("kerning") == "auto":  # measured from this version's own outlines
         import autokern
         pairs = autokern.pairs(
@@ -49,17 +66,21 @@ def kern_pairs():
         pairs = {k: round(v * 0.8) for k, v in pairs.items() if v * 0.8 <= -10}  # measured space over-closes; soften
     else:
         scale = G.STYLE.get("kern_scale", 1.0 if G.STYLE["name"] == "Wordmark" else 0.92)
-        pairs = {k: round(v * scale) for k, v in K.PAIRS.items()}
+        pairs = {k: round(v * scale) for k, v in {**K.PAIRS, **K.PUNCTUATION}.items()}
     pairs.update({(l, r): v for l, r, v in G.STYLE["kern"]})
-    family = {}  # base glyph -> itself and its accented forms
+    lefts, rights = {}, {}  # glyph -> the glyphs that kern like it when it stands left, or right, in a pair
     for name in G.GLYPHS:
-        family.setdefault(G.BASE.get(name, name), []).append(name)
-    out = {}
+        left, right = kern_sides(name)
+        lefts.setdefault(right, []).append(name)
+        rights.setdefault(left, []).append(name)
+    out, like = {}, {}
     for (l, r), v in pairs.items():
-        for ll in family.get(l, [l]):
-            for rr in family.get(r, [r]):
-                out[(ll, rr)] = v
-    return out
+        for a in lefts.get(l, []):
+            for b in rights.get(r, []):
+                own = (a, b) in pairs
+                out[(a, b)] = pairs[(a, b)] if own else v
+                like[(a, b)] = (a, b) if own else (l, r)
+    return loosen(out, like, G.GLYPHS, [G.P(w, stem) for w, stem in MASTERS.items()])
 
 
 TOP_MARKS = ["uni0300", "uni0301", "uni0302", "uni0303", "uni0304", "uni0306", "uni0307", "uni0308", "uni030A",
@@ -105,7 +126,7 @@ def features(wght):
               "    sub uni012F' @TOP_MARKS by uni012F.dotless;", "    sub uni012F' @BELOW @TOP_MARKS by uni012F.dotless;",
               "  } soft_dotted;", "} ccmp;"]
     lines.append("feature kern {")
-    lines += [f"  pos {l} {r} {v};" for (l, r), v in sorted(kern_pairs().items()) if l in G.GLYPHS and r in G.GLYPHS]
+    lines += [f"  pos {l} {r} {v};" for (l, r), v in sorted(kern_pairs(G.STYLE["name"]).items())]
     lines.append("} kern;")
     # accents typed after a letter attach to it
     lines += [f"markClass [{' '.join(TOP_MARKS)}] <anchor {MARK_X} {G.XH}> @TOP;",
@@ -124,7 +145,7 @@ def family(style):
     return Family(
         name="Hypher Display" if default else f"Hypher Display {G.LABELS.get(style, style)}",
         file="HypherDisplay" if default else f"HypherDisplay{style}",
-        version="0.610",
+        version="0.620",
         copyright="Copyright 2026 The Hypher Display Project Authors (https://github.com/litterthanlit/maker)",
         description="Display face for the Hypher wordmark. Proportions and kerning measured from Michroma (OFL).",
         fs_type=0,  # installable: an open font sets no embedding restrictions

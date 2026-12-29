@@ -1,0 +1,27 @@
+name: Hypher Display checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["families/hypher-display/**", "src/core/**", ".github/workflows/hypher-display.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [check_shapes, check_outlines, check_kerning]
+    env:
+      HYPHER_STYLE: Wordmark
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt numpy pillow
+      - run: python families/hypher-display/proof/${{ matrix.check }}.py

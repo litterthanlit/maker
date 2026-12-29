@@ -3,7 +3,8 @@
 The values are Michroma's own kerning (Copyright 2011 The Michroma Project
 Authors, SIL Open Font License 1.1), scaled to Hypher Display's x-height.
 The Wordmark design takes its widths and spacing from the same font, so its
-pairs fit. The other versions use them at 0.92.
+pairs fit. The other versions use them at 0.92. Michroma kerns no punctuation;
+PUNCTUATION is Hypher Display's own.
 """
 
 PAIRS = {
@@ -142,4 +143,40 @@ PAIRS = {
     ("y", "g"): -31,
     ("y", "o"): -31,
     ("y", "q"): -31,
+}
+
+_LOW, _DASH, _QUOTES = ["period", "comma"], ["hyphen"], ["quoteright", "quoteleft", "quotesingle"]
+
+
+def _pairs(lefts, rights, value):
+    return {(l, r): value for l in lefts for r in rights}
+
+
+# As open as the letters are to a mark at that height: under an arm, beside a
+# diagonal, over the L's foot.
+PUNCTUATION = {
+    **_pairs("T", _LOW, -210), **_pairs("Y", _LOW, -190), **_pairs("V", _LOW, -160), **_pairs("W", _LOW, -110),
+    **_pairs("P", _LOW, -190), **_pairs("F", _LOW, -170), **_pairs("r", _LOW, -110), **_pairs("vwy", _LOW, -60),
+    **_pairs(["seven"], _LOW, -120),
+    **_pairs("T", _DASH, -120), **_pairs("Y", _DASH, -100), **_pairs("V", _DASH, -60), **_pairs("W", _DASH, -45),
+    **_pairs("LKX", _DASH, -50), **_pairs("FPr", _DASH, -40),
+    **_pairs(_DASH, "T", -120), **_pairs(_DASH, "Y", -100), **_pairs(_DASH, "V", -60), **_pairs(_DASH, "W", -45),
+    **_pairs(_DASH, "X", -50),
+    **_pairs("L", _QUOTES, -140), **_pairs("A", _QUOTES, -110), **_pairs(_QUOTES, "A", -110), **_pairs(_QUOTES, "J", -100),
+}
+
+# Which glyph each side kerns like: (left side, right side), None for a side
+# that takes no kerning. Accented letters follow their base (BASE in glyphs.py).
+LIKE = {
+    "ae": ("a", "e"), "oe": ("o", "e"), "AE": ("A", "E"), "OE": ("O", "E"), "oslash": ("o", "o"), "Oslash": ("O", "O"),
+    "eth": ("o", None), "dcroat": ("d", None),  # their strokes stick out on the right
+    "thorn": ("p", "p"), "germandbls": ("b", "b"), "eng": ("n", "n"), "tbar": ("t", "t"), "Tbar": ("T", "T"),
+    "Lslash": ("L", "L"), "Ldot": ("L", "L"), "IJ": ("I", "J"), "longs": ("f", None),
+    "uni01E5": ("g", None), "uni01E4": ("G", None),
+    "ellipsis": ("period", "period"), "quotesinglbase": ("comma", "comma"), "quotedblbase": ("comma", "comma"),
+    "endash": ("hyphen", "hyphen"), "emdash": ("hyphen", "hyphen"),
+    "guilsinglleft": ("hyphen", "hyphen"), "guilsinglright": ("hyphen", "hyphen"),
+    "guillemotleft": ("hyphen", "hyphen"), "guillemotright": ("hyphen", "hyphen"),
+    "quotedblright": ("quoteright", "quoteright"), "quotedblleft": ("quoteleft", "quoteleft"),
+    "quotedbl": ("quotesingle", "quotesingle"), "uni02BB": ("quoteleft", "quoteleft"),
 }

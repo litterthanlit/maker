@@ -7,11 +7,8 @@ Written 2026-12-29 by a coding agent at the end of a session. Everything below t
 | | |
 | --- | --- |
 | Repository | `litterthanlit/maker` |
-| Branch | `claude/bold-ride-0tb4b4` |
-| Commit | `21d904b` (Hypher Display 0.610), plus the commit adding this file |
-| Working tree | clean; everything is pushed |
-| Against `main` | 20 commits ahead (0.410 to 0.610). PR #1 merged at 0.400 on 2026-11-15; no PR is open for the rest. Merges cleanly into `main` at `71712b6` (checked with `git merge-tree`). |
-| Font version | 0.610 |
+| Branch | `claude/hopeful-bell-czssxw` (0.620), stacked on `claude/bold-ride-0tb4b4` (0.410 to 0.610, PR 3) |
+| Font version | 0.620 |
 
 Memory does not move code: inspect the tree before acting on anything here.
 
@@ -34,6 +31,13 @@ A display font for the Hypher wordmark (today set in Michroma, SIL OFL 1.1). The
 5. **v, w, y cut flat like the x** (the owner asked for this).
 6. **3, 4, 7, 8 and & follow Michroma's construction** (the owner called them "bad"; overlays against Michroma were the reference).
 
+## Added in 0.620
+
+- Kerning for the new letters and for punctuation, with a guard against touching pairs (`kerning.py`, `clearance.py`, `proof/check_kerning.py`). The punctuation values are the agent's; the owner has not reviewed them.
+- The tilde redrawn after Michroma's. The owner has not reviewed it.
+- The three proof scripts run in CI.
+- `check_kerning.py` finds tight pairs in the Bold of some alternates (Datum, Weld, Mill, Chamfer, Billet Compact): their own plain pairs are tight there. Wordmark has none.
+
 ## Completed and checked (on 0.610)
 
 Re-checked in a fresh container when this was written: 378 characters, `fsType` 0, the `ccmp`, `kern` and `mark` features present, Latin Core 319 of 319, 0 shape faults and 0 reversed loops in Wordmark. The Fontbakery and Litt results below come from the earlier container and were not re-run.
@@ -48,9 +52,10 @@ Re-checked in a fresh container when this was written: 378 characters, `fsType` 
 ## Not done, or not verified
 
 - **Version:** 0.610 fails Google Fonts' rule of at least 1.000. Calling it 1.000 is the owner's release call; it has not been made.
-- **Kerning for new characters:** none for €, «, Æ, ß, ŋ and the like. Accented letters kern like their base letter.
-- **Not reviewed by the owner:** ¿ § ð ~ and the rare letters (ʒ ǥ ŋ ŧ Ŀ ĳ and their capitals). The agent checked them only briefly at Light and Bold.
+- **Kerning for € £ ¥ $ and figures:** none, except the 7 before a period or comma.
+- **Not reviewed by the owner:** ¿ § ð ~ and the rare letters (ʒ ǥ ŋ ŧ Ŀ ĳ and their capitals). At Bold, three look crowded: the ð's top nearly closes on its bowl, the ʒ's diagonal fills in, and the Ǥ's bar runs into the G's own.
 - **Alternate versions:** the shape check was run only on Wordmark. Datum, Billet and Mill have about 30 faults each (the stem-end notch, which needs a different fix for round stem tops). Weld and Lathe have about 15 heavy joints at Light. Chamfer's cut corners trip the step test by design.
+- **Licence file:** Fontbakery run inside the repository also fails `OFL_copyright` and `name/license`, at 0.610 too. It finds the root `LICENSE.txt`, which is Litt Grotesk's. Google Fonts wants an `OFL.txt` with this family's own copyright line.
 - **Remaining Fontbakery warnings:**
   - By design: ď ľ Ľ ť take a comma, not a caron; overlaps are kept in the variable font; no `avar` table.
   - Points on three glyphs (k, ™, ǯ) sit 2 units off a line.
@@ -64,8 +69,8 @@ None in the code. Two items wait on the owner: whether to release as 1.000, and 
 
 ## Next action
 
-1. Open a PR from `claude/bold-ride-0tb4b4` into `main` for 0.410 to 0.610 (the owner decides whether to merge).
-2. Then, as the owner chooses: kerning for the new characters, a look at the rare letters, or CI that runs `check-googlefonts`, `check_shapes.py` and `check_outlines.py` on every push.
+1. The owner reviews and merges PR 3, then the 0.620 PR.
+2. Then: the crowded Bold letters above, an `OFL.txt`, and the 1.000 decision.
 
 ## How to build and check
 
