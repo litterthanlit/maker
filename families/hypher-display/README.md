@@ -6,7 +6,7 @@ The other versions in `fonts/versions/` explore how far the design can move from
 
 - **Weights:** variable `wght` 300–700; Light, Regular, Medium, SemiBold and Bold instances
 - **Characters:** all of Google Fonts' **Latin Core** set (which includes Latin Kernel), plus the auxiliary letters its languages list (ō ŏ ĕ ẽ ĭ ĩ ŭ ũ ţ ŗ ǎ ǔ ǧ ǩ ȟ ǿ ĉ ĝ ĥ ĵ ŝ ŀ ĳ ŋ ŧ ſ ʒ ǯ ǥ and capitals), 378 characters in all: A–Z, a–z, figures, punctuation and symbols including `$ € £ ¥ ¢ © ® ™ ° § ¶ • … « » ‹ › < > { } | \ ~ ^ ×  ÷ −`, and the letters of Western and Central European languages and Turkish (`ß ẞ æ Æ œ Œ ø Ø ð Ð þ Þ ł Ł đ Đ ħ Ħ`, every accented letter with grave, acute, circumflex, tilde, dieresis, ring, cedilla, macron, breve, ogonek, dot, caron, double acute and comma below), with the spacing and combining marks
-- **Kerning:** 592 pairs; accented letters kern like their base letter
+- **Kerning:** 4,236 pairs, letters and punctuation. Each glyph's two sides kern like the letters they resemble (æ like a on its left and e on its right), and no pair is set close enough to touch at any weight
 - **Checked against:** Fontbakery's Google Fonts profile (which includes the universal OpenType checks), on the variable font and every static instance. The one failure left is the version number, which Google Fonts wants at 1.000 or above for release. Warnings left on purpose: ď ľ Ľ ť take a comma, not a caron; overlaps are kept in the variable font; no `avar` table; a few on-curve points on rounded corners sit two units off the x-height or cap height; no registered vendor ID; and the Google Fonts submission items (article, subsetting metadata).
 - **Shaping:** accents typed after a letter attach to it (`mark` feature, anchors per letter and per accented letter, so a second accent stacks above the first); i, j and į lose their dot under an accent (`ccmp`); ◌ carries an accent typed on its own. Fontbakery shapes every language of Google Fonts' Latin glyph sets without a failure.
 - **Metrics:** 1000 UPM · x-height 560 · ascender 740 (1.32 x-heights) · descender −185 (0.33)
@@ -75,7 +75,9 @@ Every glyph is a few polygons from `rounded()` in `src/core/geometry.py`: corner
 - **Capitals** stand at the ascender. B's top bowl is narrower than its lower one, E's middle bar is shorter than its top, K's arm and leg leave a short stub on the stem, M's V dips almost to the baseline, and Y's arms meet at 0.42 of the cap height, all as in the lockup's font.
 - **Accents** are drawn once (`mark()`) and hung over the base letter; i takes them on a dotless i. Their height grows more slowly than the stroke, so Bold's stay inside the line. ď ľ Ľ ť take the caron as a comma beside the stem; the ogonek hangs from the letter's right foot.
 - **Math signs** (+ − × ÷ = < > ~) share the plus's width and centre line, so sums line up.
-- **Kerning** (`kerning.py`) is Michroma's own pair list, scaled. The Wordmark design shares Michroma's widths and spacing, so its pairs fit.
+- **Kerning** (`kerning.py`) is Michroma's own pair list, scaled, plus Hypher Display's own punctuation pairs, which Michroma has none of. The Wordmark design shares Michroma's widths and spacing, so its pairs fit. `LIKE` names the glyph each side of a new letter kerns like. ď ľ Ľ ť take none on the right, where their comma stands.
+- **Clearance** (`clearance.py`): a pair that follows a plain one (Tõ follows To) is opened until it is half a stem apart at every weight, or as far apart as the plain pair where that is closer. The plain pairs never move.
+- **Tilde** (`wave()`) follows Michroma's construction: a hump falling into a dip, each end turned back by a stub.
 
 ## Files
 
@@ -84,10 +86,12 @@ Every glyph is a few polygons from `rounded()` in `src/core/geometry.py`: corner
 | `glyphs.py` | Every glyph as a function of the weight, plus the versions in `STYLES` |
 | `kerning.py` | The kerning pairs, after Michroma |
 | `autokern.py` | Kerning measured from a version's own outlines (Datum and its relatives) |
+| `clearance.py` | Opens kerned pairs that would touch under an accent or at Bold |
 | `lockup.py` | The logo, optically set, exported as outlined SVG to `lockup/` |
 | `build.py` | Family names, masters, kerning; `--versions` builds every version |
 | `proof/check_outlines.py` | Fails if any glyph's outline runs backwards over itself, at any master |
 | `proof/check_shapes.py` | Fails on what a reader sees as broken: a short step where one part sticks out past another, two curves meeting in a notch, or ink thicker than 1.5 stems away from diagonals. Intended ones (the shoulder notch, the 3's and 8's waists) are listed in it |
+| `proof/check_kerning.py` | Fails if a built font kerns two letters so close that they nearly touch |
 | `proof/lockup.html` | The mark beside the word at each weight, with today's lockup for reference |
 | `fonts/` | Built fonts; `fonts/versions/<Name>/` holds the alternates |
 
@@ -105,4 +109,7 @@ python3 families/hypher-display/build.py              # Hypher Display
 python3 families/hypher-display/build.py --versions   # and every named version, into fonts/versions/
 HYPHER_STYLE=Wordmark python3 families/hypher-display/proof/check_outlines.py
 HYPHER_STYLE=Wordmark python3 families/hypher-display/proof/check_shapes.py   # 0 faults in the Wordmark design
+python3 families/hypher-display/proof/check_kerning.py                       # reads the built fonts
 ```
+
+The three checks run on every pull request that touches this family (`.github/workflows/hypher-display.yml`). They need `numpy` and `pillow` as well as `requirements.txt`.

@@ -49,7 +49,7 @@ def word(style, wght, optical=True):
     G.set_style(style)
     p = G.P(wght, stem(wght))
     drawn = [G.GLYPHS[c][1](p) for c in WORD]
-    kern = build.kern_pairs()
+    kern = build.kern_pairs(G.STYLE["name"])
     pairs = list(zip(WORD, WORD[1:]))
 
     def gap(l, r, dl, dr):
